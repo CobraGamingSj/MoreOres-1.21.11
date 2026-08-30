@@ -20,42 +20,20 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-public class GemCrystallizerRecipe implements Recipe<GemCrystallizerRecipeInput> {
-    public final Ingredient ingredientBefore;
-    public final Ingredient ingredientAfter;
-    public final ItemStack output;
-
+public record GemCrystallizerRecipe(Ingredient ingredientBefore, Ingredient ingredientAfter, ItemStack result) implements Recipe<GemCrystallizerRecipeInput> {
     @Nullable
-    private IngredientPlacement ingredientPlacement;
-
-    public GemCrystallizerRecipe(Ingredient ingredientBefore, Ingredient ingredientAfter, ItemStack result) {
-        this.ingredientBefore = ingredientBefore;
-        this.ingredientAfter = ingredientAfter;
-        this.output = result;
-    }
+    private static IngredientPlacement ingredientPlacement;
 
     @Override
     public ItemStack craft(GemCrystallizerRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
-        return this.output.copy();
-    }
-
-    public ItemStack getResult() {
-        return this.output;
-    }
-
-    public Ingredient getIngredientBefore() {
-        return ingredientBefore;
-    }
-
-    public Ingredient getIngredientAfter() {
-        return ingredientAfter;
+        return this.result.copy();
     }
 
     @Override
     public boolean matches(GemCrystallizerRecipeInput input, World world) {
         if (world.isClient()) return false;
-        return this.ingredientBefore.test(input.inputBefore()) && this.ingredientAfter.test(input.inputAfter()) ||
-                this.ingredientAfter.test(input.inputBefore()) && this.ingredientBefore.test(input.inputAfter());
+        return this.ingredientBefore().test(input.inputBefore()) && this.ingredientAfter().test(input.inputAfter()) ||
+                this.ingredientAfter().test(input.inputBefore()) && this.ingredientBefore().test(input.inputAfter());
     }
 
     @Override
@@ -72,9 +50,9 @@ public class GemCrystallizerRecipe implements Recipe<GemCrystallizerRecipeInput>
     public List<RecipeDisplay> getDisplays() {
         return List.of(
                 new GemCrystallizingRecipeDisplay(
-                        Ingredient.toDisplay(Optional.of(this.ingredientBefore)),
-                        Ingredient.toDisplay(Optional.of(this.ingredientAfter)),
-                        new SlotDisplay.StackSlotDisplay(this.output),
+                        Ingredient.toDisplay(Optional.of(this.ingredientBefore())),
+                        Ingredient.toDisplay(Optional.of(this.ingredientAfter())),
+                        new SlotDisplay.StackSlotDisplay(this.result()),
                         new SlotDisplay.ItemSlotDisplay(ModBlocks.GEM_CRYSTALLIZER_BLOCK.asItem())
                 )
         );
@@ -82,10 +60,10 @@ public class GemCrystallizerRecipe implements Recipe<GemCrystallizerRecipeInput>
 
     @Override
     public IngredientPlacement getIngredientPlacement() {
-        if (this.ingredientPlacement == null) {
-            this.ingredientPlacement = IngredientPlacement.forMultipleSlots(List.of(Optional.of(this.ingredientBefore), Optional.of(this.ingredientAfter)));
+        if (ingredientPlacement == null) {
+            ingredientPlacement = IngredientPlacement.forMultipleSlots(List.of(Optional.of(this.ingredientBefore), Optional.of(this.ingredientAfter)));
         }
-        return this.ingredientPlacement;
+        return ingredientPlacement;
     }
 
     @Override
@@ -112,9 +90,9 @@ public class GemCrystallizerRecipe implements Recipe<GemCrystallizerRecipeInput>
 
         //CODEC
         private static final MapCodec<GemCrystallizerRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Ingredient.CODEC.fieldOf("gemBefore").forGetter(GemCrystallizerRecipe::getIngredientBefore),
-                Ingredient.CODEC.fieldOf("gemAfter").forGetter(GemCrystallizerRecipe::getIngredientAfter),
-                ItemStack.VALIDATED_CODEC.fieldOf("infusedGem").forGetter(GemCrystallizerRecipe::getResult)
+                Ingredient.CODEC.fieldOf("gemBefore").forGetter(GemCrystallizerRecipe::ingredientBefore),
+                Ingredient.CODEC.fieldOf("gemAfter").forGetter(GemCrystallizerRecipe::ingredientAfter),
+                ItemStack.VALIDATED_CODEC.fieldOf("infusedGem").forGetter(GemCrystallizerRecipe::result)
         ).apply(instance, GemCrystallizerRecipe::new));
 
         @Override
@@ -128,9 +106,9 @@ public class GemCrystallizerRecipe implements Recipe<GemCrystallizerRecipeInput>
         }
 
         private static void write(RegistryByteBuf buf, GemCrystallizerRecipe recipe) {
-            Ingredient.PACKET_CODEC.encode(buf, recipe.getIngredientBefore());
-            Ingredient.PACKET_CODEC.encode(buf, recipe.getIngredientAfter());
-            ItemStack.PACKET_CODEC.encode(buf, recipe.getResult());
+            Ingredient.PACKET_CODEC.encode(buf, recipe.ingredientBefore());
+            Ingredient.PACKET_CODEC.encode(buf, recipe.ingredientAfter());
+            ItemStack.PACKET_CODEC.encode(buf, recipe.result());
         }
 
         private static GemCrystallizerRecipe read(RegistryByteBuf buf) {

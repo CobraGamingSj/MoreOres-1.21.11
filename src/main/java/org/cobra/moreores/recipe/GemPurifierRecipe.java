@@ -20,35 +20,20 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-public class GemPurifierRecipe implements Recipe<GemPurifyingRecipeInput> {
-    public final Ingredient ingredient;
-    public final ItemStack output;
+public record GemPurifierRecipe(Ingredient ingredient, ItemStack result) implements Recipe<GemPurifyingRecipeInput> {
 
     @Nullable
-    private IngredientPlacement ingredientPlacement;
-
-    public GemPurifierRecipe(Ingredient ingredient, ItemStack result) {
-        this.ingredient = ingredient;
-        this.output = result;
-    }
+    private static IngredientPlacement ingredientPlacement;
 
     @Override
     public ItemStack craft(GemPurifyingRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
-        return this.output.copy();
-    }
-
-    public ItemStack getResult() {
-        return this.output;
-    }
-
-    public Ingredient getIngredient() {
-        return ingredient;
+        return this.result.copy();
     }
 
     @Override
     public boolean matches(GemPurifyingRecipeInput input, World world) {
         if (world.isClient()) return false;
-        return this.ingredient.test(input.inputStack());
+        return this.ingredient().test(input.inputStack());
     }
 
     @Override
@@ -65,8 +50,8 @@ public class GemPurifierRecipe implements Recipe<GemPurifyingRecipeInput> {
     public List<RecipeDisplay> getDisplays() {
         return List.of(
                 new GemPolishingRecipeDisplay(
-                        Ingredient.toDisplay(Optional.of(this.ingredient)),
-                        new SlotDisplay.StackSlotDisplay(this.output),
+                        Ingredient.toDisplay(Optional.of(this.ingredient())),
+                        new SlotDisplay.StackSlotDisplay(this.result()),
                         new SlotDisplay.ItemSlotDisplay(ModBlocks.GEM_PURIFIER_BLOCK.asItem())
                 )
         );
@@ -74,19 +59,15 @@ public class GemPurifierRecipe implements Recipe<GemPurifyingRecipeInput> {
 
     @Override
     public IngredientPlacement getIngredientPlacement() {
-        if (this.ingredientPlacement == null) {
-            this.ingredientPlacement = IngredientPlacement.forSingleSlot(this.ingredient);
+        if (ingredientPlacement == null) {
+            ingredientPlacement = IngredientPlacement.forSingleSlot(this.ingredient());
         }
-        return this.ingredientPlacement;
+        return ingredientPlacement;
     }
 
     @Override
     public RecipeBookCategory getRecipeBookCategory() {
         return ModRecipeBookCategories.GEM_POLISHING;
-    }
-
-    public Ingredient getIngredients() {
-        return this.ingredient;
     }
 
     public static class Type implements RecipeType<GemPurifierRecipe> {
@@ -104,8 +85,8 @@ public class GemPurifierRecipe implements Recipe<GemPurifyingRecipeInput> {
 
         //CODEC
         private static final MapCodec<GemPurifierRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Ingredient.CODEC.fieldOf("ingredientGem").forGetter(GemPurifierRecipe::getIngredient),
-                ItemStack.VALIDATED_CODEC.fieldOf("resultGem").forGetter(GemPurifierRecipe::getResult)
+                Ingredient.CODEC.fieldOf("ingredientGem").forGetter(GemPurifierRecipe::ingredient),
+                ItemStack.VALIDATED_CODEC.fieldOf("resultGem").forGetter(GemPurifierRecipe::result)
         ).apply(instance, GemPurifierRecipe::new));
 
         @Override
@@ -119,8 +100,8 @@ public class GemPurifierRecipe implements Recipe<GemPurifyingRecipeInput> {
         }
 
         private static void write(RegistryByteBuf buf, GemPurifierRecipe recipe) {
-            Ingredient.PACKET_CODEC.encode(buf, recipe.getIngredient());
-            ItemStack.PACKET_CODEC.encode(buf, recipe.getResult());
+            Ingredient.PACKET_CODEC.encode(buf, recipe.ingredient());
+            ItemStack.PACKET_CODEC.encode(buf, recipe.result());
         }
 
         private static GemPurifierRecipe read(RegistryByteBuf buf) {

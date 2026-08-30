@@ -318,7 +318,7 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
 
     private void syncPreviewResult() {
         Optional<RecipeEntry<GemCrystallizerRecipe>> recipe = currentRecipe();
-        ItemStack result = recipe.map(holder -> holder.value().getResult().copy())
+        ItemStack result = recipe.map(holder -> holder.value().result().copy())
                 .orElse(ItemStack.EMPTY);
 
         if (ItemStack.areItemsEqual(lastPreviewResult, result)) {
@@ -400,8 +400,8 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
         this.removeStack(INGREDIENT_BEFORE_SLOT, 1);
         this.removeStack(INGREDIENT_AFTER_SLOT, 1);
 
-        this.setStack(RESULT_SLOT, new ItemStack(recipe.value().getResult().getItem(),
-                this.resultStack().getCount() + recipe.value().getResult().getCount()));
+        this.setStack(RESULT_SLOT, new ItemStack(recipe.value().result().getItem(),
+                this.resultStack().getCount() + recipe.value().result().getCount()));
         
         energyExtracted = 0;
     }
@@ -412,8 +412,8 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
     protected boolean hasRecipe() {
         Optional<RecipeEntry<GemCrystallizerRecipe>> recipe = currentRecipe();
 
-        return recipe.isPresent() && hasRequiredEnergyAmount() && canInsertCountIntoResultSlot(recipe.get().value().getResult())
-                && canInsertItemIntoResultSlot(recipe.get().value().getResult().getItem());
+        return recipe.isPresent() && hasRequiredEnergyAmount() && canInsertCountIntoResultSlot(recipe.get().value().result())
+                && canInsertItemIntoResultSlot(recipe.get().value().result().getItem());
     }
 
     private Optional<RecipeEntry<GemCrystallizerRecipe>> currentRecipe() {

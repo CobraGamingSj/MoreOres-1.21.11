@@ -117,7 +117,8 @@ public abstract class AbstractGemMachineScreen<T extends AbstractGemMachineBlock
     }
 
     private boolean isOutputSlot(Slot slot) {
-        return (this.handler instanceof GemPurifierScreenHandler && slot.getIndex() == 1) || (this.handler instanceof GemCrystallizerScreenHandler && slot.getIndex() == 2);
+//        return (this.handler instanceof GemPurifierScreenHandler && slot.getIndex() == 1) || (this.handler instanceof GemCrystallizerScreenHandler && slot.getIndex() == 2);
+        return slot instanceof OutputSlot;
     }
 
     @Override
@@ -179,6 +180,25 @@ public abstract class AbstractGemMachineScreen<T extends AbstractGemMachineBlock
         }
 
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, REI_HELP, i - 30, j, 25, 20);
+    }
+
+    @Override
+    protected void drawSlot(DrawContext context, Slot slot, int mouseX, int mouseY) {
+        if(isOutputSlot(slot)) {
+            context.getMatrices().pushMatrix();
+
+            context.getMatrices().translate(slot.x, slot.y);
+            context.getMatrices().scale(1.5f, 1.5f);
+
+            if(!slot.getStack().isEmpty()) {
+                context.drawItem(slot.getStack(), 0, 0);
+                context.drawStackCount(this.textRenderer, slot.getStack(), slot.x - 75, slot.y - 61, null);
+            }
+
+            context.getMatrices().popMatrix();
+            return;
+        }
+        super.drawSlot(context, slot, mouseX, mouseY);
     }
 
     @Override

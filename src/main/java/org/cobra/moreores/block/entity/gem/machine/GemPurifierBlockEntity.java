@@ -305,7 +305,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
 
     private void syncPreviewResult() {
         Optional<RecipeEntry<GemPurifierRecipe>> recipe = currentRecipe();
-        ItemStack result = recipe.map(holder -> holder.value().getResult().copy())
+        ItemStack result = recipe.map(holder -> holder.value().result().copy())
                 .orElse(ItemStack.EMPTY);
 
         if (ItemStack.areItemsEqual(lastPreviewResult, result)) {
@@ -404,8 +404,8 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
 
         this.removeStack(INGREDIENT_SLOT, 1);
 
-        this.setStack(RESULT_SLOT, new ItemStack(recipe.value().getResult().getItem(),
-                this.resultStack().getCount() + recipe.value().getResult().getCount()));
+        this.setStack(RESULT_SLOT, new ItemStack(recipe.value().result().getItem(),
+                this.resultStack().getCount() + recipe.value().result().getCount()));
         
         energyExtracted = 0;
     }
@@ -437,8 +437,8 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
     protected boolean hasRecipe() {
         Optional<RecipeEntry<GemPurifierRecipe>> recipe = currentRecipe();
 
-        return recipe.isPresent() && hasRequiredEnergyAmount() && canInsertCountIntoResultSlot(recipe.get().value().getResult())
-                && canInsertItemIntoResultSlot(recipe.get().value().getResult().getItem());
+        return recipe.isPresent() && hasRequiredEnergyAmount() && canInsertCountIntoResultSlot(recipe.get().value().result())
+                && canInsertItemIntoResultSlot(recipe.get().value().result().getItem());
     }
 
     private boolean hasWaterBucket() {

@@ -25,6 +25,12 @@
     ],
     "fabric-datagen": [
       "org.cobra.moreores.MoreOresDataGenerator"
+    ],
+    "rei_client": [
+      "org.cobra.moreores.compat.MOREIClient"
+    ],
+    "rei_common": [
+      "org.cobra.moreores.compat.MOREICommon"
     ]
   },
   "mixins": [
