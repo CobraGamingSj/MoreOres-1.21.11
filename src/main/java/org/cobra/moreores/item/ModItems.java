@@ -147,6 +147,10 @@ public class ModItems {
             "radiant_boots",
             s -> new ArmorItem(s.rarity(Rarity.EPIC).armor(ModArmorMaterials.RADIANT, EquipmentType.BOOTS).fireproof())
     );
+    public static final Item RADIANT_NAUTILUS_ARMOR = register(
+            "radiant_nautilus_armor",
+            s -> new Item(s.nautilusArmor(ModArmorMaterials.RADIANT).rarity(Rarity.EPIC).fireproof())
+    );
 
 
     //Sapphire Tools & Weapons

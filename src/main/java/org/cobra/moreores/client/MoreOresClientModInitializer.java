@@ -32,6 +32,6 @@ public class MoreOresClientModInitializer implements ClientModInitializer {
         BlockEntityRendererFactories.register(ModBlockEntityType.GEM_PURIFIER, GemPurifierBlockEntityRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntityType.GEM_CRYSTALLIZER, GemCrystallizerBlockEntityRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(GemArrowEntityModel.ARROW, GemArrowEntityModel::getTexturedModelData);
-        EntityRendererFactories.register(ModEntityTypes.GEM_ARROW_ENTITY, GemArrowEntityRenderer::new);
+        EntityRendererFactories.register(ModEntityTypes.GEM_ARROW, GemArrowEntityRenderer::new);
     }
 }
