@@ -11,7 +11,7 @@ import org.cobra.moreores.block.entity.gem.machine.AbstractGemMachineBlockEntity
 import org.jetbrains.annotations.NotNull;
 import team.reborn.energy.api.base.SimpleEnergyStorage;
 
-public abstract class AbstractGemMachineScreenHandler<T extends AbstractGemMachineBlockEntity<?>> extends ScreenHandler implements ScreenUtilHelper<T> {
+public abstract class AbstractGemMachineScreenHandler<T extends AbstractGemMachineBlockEntity<?>> extends ScreenHandler implements ScreenHandlerHelper<T> {
     protected final BlockPos blockPos;
     final T blockEntity;
 

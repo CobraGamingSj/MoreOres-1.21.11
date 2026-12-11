@@ -16,5 +16,8 @@ public class ModEntityTypes {
             MoreOresModInitializer.id("gem_arrow"),
             EntityType.Builder.<GemArrowEntity>create(GemArrowEntity::new, SpawnGroup.MISC)
                     .dimensions(0.5f, 0.5f).maxTrackingRange(4).dropsNothing().trackingTickInterval(20).eyeHeight(0.13f).build(GEM_ARROW_KEY));
-    
+
+    public static void register() {
+
+    }
 }

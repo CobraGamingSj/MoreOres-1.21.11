@@ -117,8 +117,7 @@ public abstract class AbstractGemMachineScreen<T extends AbstractGemMachineBlock
     }
 
     private boolean isOutputSlot(Slot slot) {
-//        return (this.handler instanceof GemPurifierScreenHandler && slot.getIndex() == 1) || (this.handler instanceof GemCrystallizerScreenHandler && slot.getIndex() == 2);
-        return slot instanceof OutputSlot;
+        return (this.handler instanceof GemPurifierScreenHandler && slot.getIndex() == 1) || (this.handler instanceof GemCrystallizerScreenHandler && slot.getIndex() == 2);
     }
 
     @Override

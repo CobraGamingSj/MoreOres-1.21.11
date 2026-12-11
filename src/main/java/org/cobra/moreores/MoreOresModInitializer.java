@@ -8,6 +8,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.registry.RegistryIdRemapCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.registry.FuelRegistryEvents;
@@ -33,6 +34,7 @@ import org.cobra.moreores.block.entity.ModBlockEntityType;
 import org.cobra.moreores.client.gui.screen.ModScreenHandlerType;
 import org.cobra.moreores.component.ModDataComponentType;
 import org.cobra.moreores.enchantment.entity.effect.EnchantmentEffects;
+import org.cobra.moreores.entity.ModEntityTypes;
 import org.cobra.moreores.item.ModItems;
 import org.cobra.moreores.networking.ModC2SNetworks;
 import org.cobra.moreores.networking.ModC2SPayloadRegistry;
@@ -355,6 +357,7 @@ public class MoreOresModInitializer implements ModInitializer {
 
 		// ModBlocks Registry
 		ModBlocks.register();
+		ModEntityTypes.register();
 
 
 		// ModSounds & ModBlockSoundGroups Registry
@@ -374,7 +377,7 @@ public class MoreOresModInitializer implements ModInitializer {
 
 
 		//ModifyVanillaLootTables
-		VanillaLootTableModifier.modifyVanillaLoot();
+		LootTableEvents.MODIFY.register(VanillaLootTableModifier::modifyVanillaLoot);
 
 
 		//ModBlockEntityType Registry

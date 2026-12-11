@@ -22,6 +22,7 @@ public class MoreOresClientModInitializer implements ClientModInitializer {
     public void onInitializeClient() {
 
         ModS2CNetworks.registerClientS2C();
+        NotificationClient.initialize();
 
         BlockRenderLayerMap.putBlock(ModBlocks.GEM_PURIFIER_BLOCK, BlockRenderLayer.TRANSLUCENT);
         BlockRenderLayerMap.putBlock(ModBlocks.GEM_CRYSTALLIZER_BLOCK, BlockRenderLayer.TRANSLUCENT);

@@ -42,7 +42,7 @@ public class GemPurifierScreenHandler extends AbstractGemMachineScreenHandler<Ge
                 return stack.isIn(ModItemTags.RAW_GEMSTONE) || stack.isIn(ModItemTags.RAW_GEMSTONE_BLOCKS);
             }
         }); // Input
-        this.addSlot(new OutputSlot(inventory, 1, 75, 61) {
+        this.addSlot(new Slot(inventory, 1, 75, 61) {
             @Override
             public boolean canInsert(ItemStack stack) {
                 return stack.isIn(ModItemTags.GEMSTONE) || stack.isIn(ModItemTags.GEMSTONE_BLOCKS);
