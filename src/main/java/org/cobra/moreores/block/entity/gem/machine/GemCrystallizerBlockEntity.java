@@ -115,6 +115,7 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
         view.putInt("DustCount", this.dustParticleCount);
         view.putInt("DustTick", this.dustTick);
         view.putNullable("GemType", CrystallizationGemstones.CODEC, getGem());
+        view.putLong("LastRemovedRadiantMilestone", lastRemovedRadiantDustMilestone);
     }
 
     @Override
@@ -123,6 +124,7 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
         this.dustParticleCount = view.getInt("DustCount", 0);
         this.dustTick = view.getInt("DustTick", 0);
         this.gemstone = view.read("GemType", CrystallizationGemstones.CODEC).orElse(CrystallizationGemstones.NONE);
+        this.lastRemovedRadiantDustMilestone = view.getLong("LastRemovedRadiantMilestone", 0);
     }
 
     @Override

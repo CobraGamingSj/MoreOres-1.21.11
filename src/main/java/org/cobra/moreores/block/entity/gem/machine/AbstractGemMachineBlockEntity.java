@@ -90,6 +90,8 @@ public abstract class AbstractGemMachineBlockEntity<Payload extends CustomPayloa
         view.putNullable("PolishingState", MachineStatus.CODEC, this.machineStatus);
         view.putNullable("EnergyState", MachineStatus.EnergyState.CODEC, this.energyState);
         view.putLong("EnergyExtracted", this.energyExtracted);
+        view.putLong("LastRemovedEnergyMilestone", this.lastRemovedEnergyMilestone);
+        view.putLong("LastRemovedRedstoneMilestone", this.lastRemovedRedstoneMilestone);
     }
 
     @Override
@@ -103,6 +105,8 @@ public abstract class AbstractGemMachineBlockEntity<Payload extends CustomPayloa
         this.energyExtracted = view.getLong("EnergyExtracted", 0);
         this.machineStatus = view.read("PolishingState", MachineStatus.CODEC).orElse(MachineStatus.IDLE);
         this.energyState = view.read("EnergyState", MachineStatus.EnergyState.CODEC).orElse(MachineStatus.EnergyState.IDLE);
+        this.lastRemovedEnergyMilestone = view.getLong("LastRemovedEnergyMilestone", 0);
+        this.lastRemovedRedstoneMilestone = view.getLong("LastRemovedRedstoneMilestone", 0);
     }
 
     public int getRedstone() {

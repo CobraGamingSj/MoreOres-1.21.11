@@ -170,6 +170,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         view.putNullable("gem_purifier.fluidAmount.variant", FluidVariant.CODEC, this.fluidStorage.variant);
         view.putNullable("WaterState", FluidState.CODEC, this.fluidState);
         view.putNullable("GemType", PurificationGemstones.CODEC, getGem());
+        view.putLong("LastRemovedFluidMilestone", lastRemovedWaterMilestone);
     }
 
     @Override
@@ -179,6 +180,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         this.fluidStorage.variant = view.read("gem_purifier.fluidAmount.variant", FluidVariant.CODEC).orElse(FluidVariant.blank());
         this.fluidState = view.read("WaterState", FluidState.CODEC).orElse(FluidState.IDLE);
         this.gemstone = view.read("GemType", PurificationGemstones.CODEC).orElse(PurificationGemstones.NONE);
+        this.lastRemovedWaterMilestone = view.getLong("LastRemovedFluidMilestone", 0);
     }
     
     @Override

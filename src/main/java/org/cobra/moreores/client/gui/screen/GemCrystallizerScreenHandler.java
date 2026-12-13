@@ -49,7 +49,7 @@ public class GemCrystallizerScreenHandler extends AbstractGemMachineScreenHandle
             }
         }); // Input After
 
-        this.addSlot(new Slot(inventory, 2, 64, 72) {
+        this.addSlot(new OutputSlot(inventory, 2, 64, 72) {
             @Override
             public boolean canInsert(ItemStack stack) {
                 return stack.isIn(ModItemTags.CRYSTALLIZED);
