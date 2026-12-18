@@ -149,21 +149,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
     }
 
     @Override
-    public long getEnergyCapacity() {
-        return 10000000;
-    }
-
-    @Override
-    public long getMaxEnergyInsert() {
-        return 192000;
-    }
-
-    @Override
-    public long getMaxEnergyExtract() {
-        return 640000;
-    }
-
-    @Override
     public void writeData(WriteView view) {
         super.writeData(view);
         view.putLong("gem_purifier.water", this.fluidStorage.amount);
@@ -388,11 +373,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         }
     }
 
-    @Override
-    protected boolean hasRequiredEnergyAmount() {
-        return this.energyStorage.amount >= 128;
-    }
-
     private boolean hasEnoughWater() {
         return this.fluidStorage.amount >= 1215;
     }
@@ -463,39 +443,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
 
     private boolean isResultSlotEmptyOrReceivable() {
         return this.resultStack().isEmpty() || this.resultStack().getCount() < this.resultStack().getMaxCount();
-    }
-
-    @Override
-    protected void addEnergy() {
-        if(world == null) {
-            return;
-        }
-        if(!hasEnergySourceProviderItem() || energyStorage.amount >= 10_000_000) {
-            energyState = MachineStatus.EnergyState.IDLE;
-            return;
-        }
-        long amount = energyStack().isOf(ModItems.ENERGY_INGOT) ? 1024 : 1536;
-        if(world.isReceivingRedstonePower(pos) || redstone > 0) amount *= 5;
-        try(Transaction transaction = Transaction.openOuter()) {
-            long inserted = energyStorage.insert(amount, transaction);
-            transaction.commit();
-            if(inserted > 0) energyState = MachineStatus.EnergyState.INSERTING;
-            else energyState = MachineStatus.EnergyState.IDLE;
-        }
-    }
-
-    @Override
-    protected void consumeEnergy() {
-        if(world == null) {
-            return;
-        }
-        long amount = (world.isReceivingRedstonePower(pos)  || redstone > 0) ? 640 : 128;
-        try(Transaction transaction = Transaction.openOuter()) {
-            long extracted = energyStorage.extract(amount, transaction);
-            energyExtracted += extracted;
-            transaction.commit();
-        }
-        energyState = MachineStatus.EnergyState.EXTRACTING;
     }
 
     enum FluidState implements StringIdentifiable {

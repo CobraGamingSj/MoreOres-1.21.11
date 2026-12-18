@@ -54,7 +54,7 @@ public abstract class AbstractGemMachineBlockEntity<Payload extends CustomPayloa
         this.main = DefaultedList.ofSize(mainStackSize(), ItemStack.EMPTY);
     }
 
-    protected final SimpleEnergyStorage energyStorage = new SimpleEnergyStorage(getEnergyCapacity(), getMaxEnergyInsert(), getMaxEnergyExtract()) {
+    protected final SimpleEnergyStorage energyStorage = new SimpleEnergyStorage(10_000_000, 192000, 640000) {
         @Override
         public void onFinalCommit() {
             super.onFinalCommit();
@@ -72,12 +72,6 @@ public abstract class AbstractGemMachineBlockEntity<Payload extends CustomPayloa
     }
     
     public abstract int mainStackSize();
-
-    public abstract long getEnergyCapacity();
-
-    public abstract long getMaxEnergyInsert();
-    
-    public abstract long getMaxEnergyExtract();
 
     @Override
     public void writeData(WriteView view) {
@@ -157,7 +151,7 @@ public abstract class AbstractGemMachineBlockEntity<Payload extends CustomPayloa
     }
 
     public void setEnergyAmount(long energy) {
-        this.energyStorage.amount = Math.min(energy, getEnergyCapacity());
+        this.energyStorage.amount = Math.min(energy, energyStorage().capacity);
     }
 
     protected boolean hasEnergySourceProviderItem() {
@@ -166,7 +160,7 @@ public abstract class AbstractGemMachineBlockEntity<Payload extends CustomPayloa
 
     protected void increaseProgress() {
         if(this.world.isReceivingRedstonePower(this.pos) || redstone > 0) {
-            initialProgress += 3;
+            initialProgress += 5;
         } else {
             initialProgress++;
         }
@@ -193,6 +187,8 @@ public abstract class AbstractGemMachineBlockEntity<Payload extends CustomPayloa
     protected void validateRedstoneDust(int slot) {
         if(redstone > 10000) {
             redstone = 10000;
+        } else if(redstone < 0) {
+            redstone = 0;
         }
 
         int amount = redstone;
@@ -209,23 +205,23 @@ public abstract class AbstractGemMachineBlockEntity<Payload extends CustomPayloa
     }
     
     protected boolean hasRequiredEnergyAmount() {
-        return this.energyStorage.amount >= 13;
+        return this.energyStorage.amount >= 128;
     }
 
     protected void addEnergy() {
         if(world == null) {
             return;
         }
-        if (!hasEnergySourceProviderItem() || energyStorage.amount >= 1_000_000) {
+        if(!hasEnergySourceProviderItem() || energyStorage.amount >= 10_000_000) {
             energyState = MachineStatus.EnergyState.IDLE;
             return;
         }
-        long amount = energyStack().isOf(ModItems.ENERGY_INGOT) ? 102 : 154;
-        if (world.isReceivingRedstonePower(pos)) amount *= (int) 2.5;
-        try (Transaction transaction = Transaction.openOuter()) {
+        long amount = energyStack().isOf(ModItems.ENERGY_INGOT) ? 1024 : 1536;
+        if(world.isReceivingRedstonePower(pos) || redstone > 0) amount *= 5;
+        try(Transaction transaction = Transaction.openOuter()) {
             long inserted = energyStorage.insert(amount, transaction);
             transaction.commit();
-            if (inserted > 0) energyState = MachineStatus.EnergyState.INSERTING;
+            if(inserted > 0) energyState = MachineStatus.EnergyState.INSERTING;
             else energyState = MachineStatus.EnergyState.IDLE;
         }
     }
@@ -234,8 +230,8 @@ public abstract class AbstractGemMachineBlockEntity<Payload extends CustomPayloa
         if(world == null) {
             return;
         }
-        long amount = world.isReceivingRedstonePower(pos) ? 64 : 13;
-        try (Transaction transaction = Transaction.openOuter()) {
+        long amount = (world.isReceivingRedstonePower(pos)  || redstone > 0) ? 640 : 128;
+        try(Transaction transaction = Transaction.openOuter()) {
             long extracted = energyStorage.extract(amount, transaction);
             energyExtracted += extracted;
             transaction.commit();

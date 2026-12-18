@@ -21,7 +21,7 @@ import net.minecraft.util.Identifier;
 import org.cobra.moreores.MoreOresModInitializer;
 import org.cobra.moreores.block.ModBlocks;
 import org.cobra.moreores.client.recipe.GemCrystallizerRecipeJsonBuilder;
-import org.cobra.moreores.client.recipe.GemPolishingRecipeJsonBuilder;
+import org.cobra.moreores.client.recipe.GemPurifyingRecipeJsonBuilder;
 import org.cobra.moreores.item.ModItems;
 import org.cobra.moreores.item.equipment.trim.ModArmorTrimPatterns;
 import org.cobra.moreores.registry.ModItemTags;
@@ -209,8 +209,8 @@ public class AutomaticRecipeCreator extends FabricRecipeProvider {
                                         .offerTo(exporter, MoreOresModInitializer.recipeKey(getRecipeName(ModBlocks.ENERGY_BLOCK) + "_from_radiant"));
 
                                 createShapeless(RecipeCategory.MISC, ModItems.ENERGY_INGOT, 9)
-                                        .criterion(hasItem(ModBlocks.ENERGY_BLOCK), conditionsFromItem(ModItems.ENERGY_INGOT))
-                                        .input(ModItems.ENERGY_INGOT)
+                                        .criterion(hasItem(ModBlocks.ENERGY_BLOCK), conditionsFromItem(ModBlocks.ENERGY_BLOCK))
+                                        .input(ModBlocks.ENERGY_BLOCK)
                                         .offerTo(exporter, MoreOresModInitializer.recipeKey(getRecipeName(ModItems.ENERGY_INGOT)));
                                 continue;
                             }
@@ -410,8 +410,8 @@ public class AutomaticRecipeCreator extends FabricRecipeProvider {
         };
     }
 
-    public GemPolishingRecipeJsonBuilder createGemPurifying(Ingredient input, ItemStack result) {
-        return GemPolishingRecipeJsonBuilder.create(input, result, RecipeCategory.MISC);
+    public GemPurifyingRecipeJsonBuilder createGemPurifying(Ingredient input, ItemStack result) {
+        return GemPurifyingRecipeJsonBuilder.create(input, result, RecipeCategory.MISC);
     }
 
     public GemCrystallizerRecipeJsonBuilder createGemInfusion(Ingredient inputBefore, ItemStack result) {
