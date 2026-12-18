@@ -18,23 +18,23 @@ import org.cobra.moreores.recipe.GemPurifierRecipe;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class GemPolishingRecipeJsonBuilder {
+public class GemPurifyingRecipeJsonBuilder {
     private final Ingredient ingredient;
     private final ItemStack output;
     private final RecipeCategory category;
     private final Map<String, AdvancementCriterion<?>> criterion = new LinkedHashMap<>();
 
-    public GemPolishingRecipeJsonBuilder(Ingredient ingredient, ItemStack output, RecipeCategory category) {
+    public GemPurifyingRecipeJsonBuilder(Ingredient ingredient, ItemStack output, RecipeCategory category) {
         this.ingredient = ingredient;
         this.output = output;
         this.category = category;
     }
 
-    public static GemPolishingRecipeJsonBuilder create(Ingredient ingredient, ItemStack result, RecipeCategory category) {
-        return new GemPolishingRecipeJsonBuilder(ingredient, result, category);
+    public static GemPurifyingRecipeJsonBuilder create(Ingredient ingredient, ItemStack result, RecipeCategory category) {
+        return new GemPurifyingRecipeJsonBuilder(ingredient, result, category);
     }
 
-    public GemPolishingRecipeJsonBuilder criterion(String name, AdvancementCriterion<?> criterion) {
+    public GemPurifyingRecipeJsonBuilder criterion(String name, AdvancementCriterion<?> criterion) {
         this.criterion.put(name, criterion);
         return this;
     }

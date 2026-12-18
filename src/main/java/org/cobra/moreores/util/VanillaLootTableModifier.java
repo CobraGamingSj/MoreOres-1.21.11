@@ -18,8 +18,8 @@ import org.cobra.moreores.item.ModItems;
 
 public class VanillaLootTableModifier {
     private static final RegistryKey<LootTable> JUNGLE_PYRAMID_KEY = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("chests/jungle_temple"));
-    private static final RegistryKey<LootTable> ABANDONED_MINESHAFT_KEY = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("chests/jungle_temple"));
-    private static final RegistryKey<LootTable> PLAINS_VILLAGE_TOOLSMITH_KEY = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("chests/abandoned_mineshaft"));
+    private static final RegistryKey<LootTable> ABANDONED_MINESHAFT_KEY = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("chests/abandoned_mineshaft"));
+    private static final RegistryKey<LootTable> PLAINS_VILLAGE_TOOLSMITH_KEY = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("chests/village/village_toolsmith"));
     private static final RegistryKey<LootTable> ELDER_GUARDIAN_KEY = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("entities/elder_guardian"));
 
     public static void modifyVanillaLoot(RegistryKey<LootTable> key, FabricLootTableBuilder tableBuilder,

@@ -120,10 +120,6 @@ public class GemCrystallizerScreen extends AbstractGemMachineScreen<GemCrystalli
         this.inputAfterIngotSlotIcon.updateTexture(getBothInputSlotTexture());
     }
 
-    private List<Identifier> getEnergyIngotSlotTexture() {
-        return List.of(MoreOresModInitializer.id("container/slot/empty_ingot"), MoreOresModInitializer.id("container/slot/energy_ingot_faded"));
-    }
-
     private List<Identifier> getBothInputSlotTexture() {
         return List.of(EMPTY_RUBY_TEXTURE, EMPTY_SAPPHIRE_TEXTURE, EMPTY_GARNET_TEXTURE, EMPTY_KYAWTHUITE_TEXTURE, 
                 EMPTY_PERIDOT_TEXTURE, EMPTY_JADE_TEXTURE, EMPTY_PYROPE_TEXTURE, EMPTY_RADIANT_TEXTURE, EMPTY_QUARTZ_TEXTURE);

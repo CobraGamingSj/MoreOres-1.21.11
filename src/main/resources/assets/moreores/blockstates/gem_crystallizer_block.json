@@ -22,8 +22,8 @@
     "facing=north,redstone_powered=false,is_crystallizing=limestone": { "model": "moreores:block/gem_crystallizer_block_limestone", "y": 180 },
     "facing=north,redstone_powered=true,is_crystallizing=limestone":  { "model": "moreores:block/gem_crystallizer_block_rp_limestone", "y": 180 },
 
-    "facing=north,redstone_powered=false,is_crystallizing=quartsidian": { "model": "moreores:block/gem_crystallizer_block_quartsidian", "y": 90 },
-    "facing=north,redstone_powered=true,is_crystallizing=quartsidian":  { "model": "moreores:block/gem_crystallizer_block_rp_quartsidian", "y": 90 },
+    "facing=north,redstone_powered=false,is_crystallizing=quartsidian": { "model": "moreores:block/gem_crystallizer_block_quartsidian", "y": 180 },
+    "facing=north,redstone_powered=true,is_crystallizing=quartsidian":  { "model": "moreores:block/gem_crystallizer_block_rp_quartsidian", "y": 180 },
 
     "facing=north,redstone_powered=false,is_crystallizing=orange_zircon": { "model": "moreores:block/gem_crystallizer_block_orange", "y": 180 },
     "facing=north,redstone_powered=true,is_crystallizing=orange_zircon":  { "model": "moreores:block/gem_crystallizer_block_rp_orange", "y": 180 },
@@ -63,8 +63,8 @@
     "facing=south,redstone_powered=false,is_crystallizing=limestone": { "model": "moreores:block/gem_crystallizer_block_limestone"},
     "facing=south,redstone_powered=true,is_crystallizing=limestone":  { "model": "moreores:block/gem_crystallizer_block_rp_limestone"},
 
-    "facing=south,redstone_powered=false,is_crystallizing=quartsidian": { "model": "moreores:block/gem_crystallizer_block_quartsidian", "y": 90 },
-    "facing=south,redstone_powered=true,is_crystallizing=quartsidian":  { "model": "moreores:block/gem_crystallizer_block_rp_quartsidian", "y": 90 },
+    "facing=south,redstone_powered=false,is_crystallizing=quartsidian": { "model": "moreores:block/gem_crystallizer_block_quartsidian"},
+    "facing=south,redstone_powered=true,is_crystallizing=quartsidian":  { "model": "moreores:block/gem_crystallizer_block_rp_quartsidian"},
 
     "facing=south,redstone_powered=false,is_crystallizing=orange_zircon": { "model": "moreores:block/gem_crystallizer_block_orange"},
     "facing=south,redstone_powered=true,is_crystallizing=orange_zircon":  { "model": "moreores:block/gem_crystallizer_block_rp_orange"},
@@ -104,8 +104,8 @@
     "facing=east,redstone_powered=false,is_crystallizing=limestone": { "model": "moreores:block/gem_crystallizer_block_limestone", "y": 270 },
     "facing=east,redstone_powered=true,is_crystallizing=limestone":  { "model": "moreores:block/gem_crystallizer_block_rp_limestone", "y": 270 },
 
-    "facing=east,redstone_powered=false,is_crystallizing=quartsidian": { "model": "moreores:block/gem_crystallizer_block_quartsidian", "y": 90 },
-    "facing=east,redstone_powered=true,is_crystallizing=quartsidian":  { "model": "moreores:block/gem_crystallizer_block_rp_quartsidian", "y": 90 },
+    "facing=east,redstone_powered=false,is_crystallizing=quartsidian": { "model": "moreores:block/gem_crystallizer_block_quartsidian", "y": 270 },
+    "facing=east,redstone_powered=true,is_crystallizing=quartsidian":  { "model": "moreores:block/gem_crystallizer_block_rp_quartsidian", "y": 270 },
 
     "facing=east,redstone_powered=false,is_crystallizing=orange_zircon": { "model": "moreores:block/gem_crystallizer_block_orange", "y": 270 },
     "facing=east,redstone_powered=true,is_crystallizing=orange_zircon":  { "model": "moreores:block/gem_crystallizer_block_rp_orange", "y": 270 },

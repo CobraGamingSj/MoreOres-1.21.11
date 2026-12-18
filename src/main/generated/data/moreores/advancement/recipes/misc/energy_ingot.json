@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "moreores:energy_ingot"
+            "items": "moreores:energy_block"
           }
         ]
       },

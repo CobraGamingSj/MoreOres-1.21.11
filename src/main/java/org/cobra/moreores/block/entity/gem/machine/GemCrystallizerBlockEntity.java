@@ -133,21 +133,6 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
     }
 
     @Override
-    public long getEnergyCapacity() {
-        return 1000000;
-    }
-
-    @Override
-    public long getMaxEnergyInsert() {
-        return 19200;
-    }
-
-    @Override
-    public long getMaxEnergyExtract() {
-        return 64000;
-    }
-
-    @Override
     public Text getDisplayName() {
         return ModBlocks.GEM_CRYSTALLIZER_BLOCK.getName();
     }
@@ -229,7 +214,6 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
         return main;
     }
 
-
     @Override
     public GemCategory category() {
         return GemCategory.CRYSTALLIZATION;
@@ -302,7 +286,7 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
             addEnergy();
             markDirty(world, pos, state);
         } else {
-            if((energyAmount() < 1_000_000 && hasEnergySourceProviderItem())) {
+            if((energyAmount() < 10_000_000 && hasEnergySourceProviderItem())) {
                 energyState = MachineStatus.EnergyState.INSERTING;
                 addEnergy();
                 markDirty(world, pos, state);
@@ -352,25 +336,6 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
 
         if(state != getCachedState()) {
             world.setBlockState(pos, state, Block.NOTIFY_ALL);
-        }
-    }
-
-    @Override
-    protected void validateEnergyAmount(int energySlot) {
-        if(energyAmount() > 1000000) {
-            energyStorage.amount = 1000000;
-        }
-
-        long energy = this.energyStorage.amount;
-
-        long[] milestones = {100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000};
-
-        for(long milestone : milestones) {
-            if(energy >= milestone && lastRemovedEnergyMilestone < milestone) {
-                this.removeStack(energySlot, 1);
-                lastRemovedEnergyMilestone = milestone;
-                break;
-            }
         }
     }
 

@@ -38,7 +38,6 @@ import org.cobra.moreores.block.GemPurifierBlock;
 import org.cobra.moreores.block.ModBlocks;
 import org.cobra.moreores.block.entity.ModBlockEntityType;
 import org.cobra.moreores.client.gui.screen.GemPurifierScreenHandler;
-import org.cobra.moreores.item.ModItems;
 import org.cobra.moreores.item.util.GemCategory;
 import org.cobra.moreores.item.util.impl.Gemstone;
 import org.cobra.moreores.item.util.impl.PurificationGemstones;
@@ -47,7 +46,6 @@ import org.cobra.moreores.networking.block.data.GemPurifierFluidDataPayload;
 import org.cobra.moreores.networking.block.data.ScreenGhostRenderingS2CPacket;
 import org.cobra.moreores.recipe.GemPurifierRecipe;
 import org.cobra.moreores.recipe.input.GemPurifyingRecipeInput;
-import org.cobra.moreores.registry.ModBlockTags;
 import org.cobra.moreores.registry.ModItemTags;
 import org.cobra.moreores.util.FluidStack;
 import org.jspecify.annotations.Nullable;
@@ -146,21 +144,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
     @Override
     public int mainStackSize() {
         return 17;
-    }
-
-    @Override
-    public long getEnergyCapacity() {
-        return 10000000;
-    }
-
-    @Override
-    public long getMaxEnergyInsert() {
-        return 192000;
-    }
-
-    @Override
-    public long getMaxEnergyExtract() {
-        return 640000;
     }
 
     @Override
@@ -272,8 +255,8 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
                 }
                 this.consumeEnergy();
                 this.consumeWater();
-                if (hasPolishingFinished()) {
-                    this.getPolishedGemstone();
+                if (hasPurificationFinished()) {
+                    this.getPurifiedGemstone();
                     this.resetProgress();
                 }
                 markDirty(world, pos, state);
@@ -388,11 +371,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         }
     }
 
-    @Override
-    protected boolean hasRequiredEnergyAmount() {
-        return this.energyStorage.amount >= 128;
-    }
-
     private boolean hasEnoughWater() {
         return this.fluidStorage.amount >= 1215;
     }
@@ -401,7 +379,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         this.initialProgress = 0;
     }
 
-    private void getPolishedGemstone() {
+    private void getPurifiedGemstone() {
         RecipeEntry<GemPurifierRecipe> recipe = currentRecipe().orElseThrow();
 
         this.removeStack(INGREDIENT_SLOT, 1);
@@ -411,29 +389,29 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         
         energyExtracted = 0;
     }
-    private boolean hasPolishingFinished() {
+    private boolean hasPurificationFinished() {
         return initialProgress >= maxProgressTick;
     }
 
-    private boolean hasProgressiveStructure() {
-        return world.getBlockState(pos.north().north()).isIn(ModBlockTags.CRYSTALLIZED_GEMSTONE_BLOCKS)
-                && world.getBlockState(pos.south().south()).isIn(ModBlockTags.CRYSTALLIZED_GEMSTONE_BLOCKS)
-                && world.getBlockState(pos.east().east()).isIn(ModBlockTags.CRYSTALLIZED_GEMSTONE_BLOCKS)
-                && world.getBlockState(pos.west().west()).isIn(ModBlockTags.CRYSTALLIZED_GEMSTONE_BLOCKS);
-    }
+//    private boolean hasProgressiveStructure() {
+//        return world.getBlockState(pos.north().north()).isIn(ModBlockTags.CRYSTALLIZED_GEMSTONE_BLOCKS)
+//                && world.getBlockState(pos.south().south()).isIn(ModBlockTags.CRYSTALLIZED_GEMSTONE_BLOCKS)
+//                && world.getBlockState(pos.east().east()).isIn(ModBlockTags.CRYSTALLIZED_GEMSTONE_BLOCKS)
+//                && world.getBlockState(pos.west().west()).isIn(ModBlockTags.CRYSTALLIZED_GEMSTONE_BLOCKS);
+//    }
     
-    @Override
-    public void increaseProgress() {
-        if(world == null) return;
-        if(hasProgressiveStructure()) {
-            initialProgress += 10;
-        }
-        if(this.world.isReceivingRedstonePower(this.pos) || redstone > 0) {
-            initialProgress += 5;
-        } else {
-            initialProgress++;
-        }
-    }
+//    @Override
+//    public void increaseProgress() {
+//        if(world == null) return;
+//        if(hasProgressiveStructure()) {
+//            initialProgress += 10;
+//        }
+//        if(this.world.isReceivingRedstonePower(this.pos) || redstone > 0) {
+//            initialProgress += 5;
+//        } else {
+//            initialProgress++;
+//        }
+//    }
 
     @Override
     protected boolean hasRecipe() {
@@ -463,39 +441,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
 
     private boolean isResultSlotEmptyOrReceivable() {
         return this.resultStack().isEmpty() || this.resultStack().getCount() < this.resultStack().getMaxCount();
-    }
-
-    @Override
-    protected void addEnergy() {
-        if(world == null) {
-            return;
-        }
-        if(!hasEnergySourceProviderItem() || energyStorage.amount >= 10_000_000) {
-            energyState = MachineStatus.EnergyState.IDLE;
-            return;
-        }
-        long amount = energyStack().isOf(ModItems.ENERGY_INGOT) ? 1024 : 1536;
-        if(world.isReceivingRedstonePower(pos) || redstone > 0) amount *= 5;
-        try(Transaction transaction = Transaction.openOuter()) {
-            long inserted = energyStorage.insert(amount, transaction);
-            transaction.commit();
-            if(inserted > 0) energyState = MachineStatus.EnergyState.INSERTING;
-            else energyState = MachineStatus.EnergyState.IDLE;
-        }
-    }
-
-    @Override
-    protected void consumeEnergy() {
-        if(world == null) {
-            return;
-        }
-        long amount = (world.isReceivingRedstonePower(pos)  || redstone > 0) ? 640 : 128;
-        try(Transaction transaction = Transaction.openOuter()) {
-            long extracted = energyStorage.extract(amount, transaction);
-            energyExtracted += extracted;
-            transaction.commit();
-        }
-        energyState = MachineStatus.EnergyState.EXTRACTING;
     }
 
     enum FluidState implements StringIdentifiable {
