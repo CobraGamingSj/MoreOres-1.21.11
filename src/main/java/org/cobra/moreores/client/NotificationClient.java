@@ -38,12 +38,16 @@ public final class NotificationClient {
     private static final String API_BASE_PROPERTY = "moreores.notifications.baseUrl";
     private static final long POLL_INTERVAL_NANOS = Duration.ofMinutes(10).toNanos();
     private static final int PAGE_SIZE = 50;
+    private static final URI MODRINTH_RELEASES_ENDPOINT = URI.create("https://api.modrinth.com/v2/project/moreores-plus-fabric/version?include_changelog=false");
+    private static final String MODRINTH_VERSION_PAGE_PREFIX = "https://modrinth.com/mod/moreores-plus-fabric/version/";
     private static final NotificationClient INSTANCE = new NotificationClient();
 
     private final HttpClient httpClient;
     private final URI apiBase;
     private final URI notificationsEndpoint;
     private final Path cursorFile;
+    private final ArrayDeque<ReleaseVersion> pendingReleases = new ArrayDeque<>();
+    private final Set<String> queuedReleaseIds = new HashSet<>();
     private final ArrayDeque<Notification> pendingNotifications = new ArrayDeque<>();
     private final Set<Long> queuedIds = new HashSet<>();
 
@@ -53,6 +57,11 @@ public final class NotificationClient {
     private boolean polling;
     private boolean fetchFinished;
     private boolean disabled;
+    private String lastSeenReleaseId = "";
+    private String lastSeenReleasePublished = "";
+    private long nextReleasePollAtNanos;
+    private boolean releaseCursorInitialized;
+    private boolean releasePolling;
 
     private NotificationClient() {
         this.cursorFile = FabricLoader.getInstance().getConfigDir().resolve("moreores-notifications.properties");
@@ -91,6 +100,11 @@ public final class NotificationClient {
 
     private void onClientTick(MinecraftClient client) {
         drainPendingNotifications(client);
+        drainPendingReleases(client);
+        if (!disabled && !releasePolling && System.nanoTime() >= nextReleasePollAtNanos) {
+            releasePolling = true;
+            requestModrinthReleases(client);
+        }
         if (disabled || polling || !pendingNotifications.isEmpty() || System.nanoTime() < nextPollAtNanos) {
             return;
         }
@@ -101,6 +115,125 @@ public final class NotificationClient {
         requestPage(client, cursor);
     }
 
+    private void requestModrinthReleases(MinecraftClient client) {
+        HttpRequest request = HttpRequest.newBuilder(MODRINTH_RELEASES_ENDPOINT)
+                .timeout(Duration.ofSeconds(20))
+                .header("Accept", "application/json")
+                .header("User-Agent", "MoreOres+ Central notifications (https://moreores-central.vercel.app)")
+                .GET()
+                .build();
+
+        httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+                .whenComplete((response, error) -> {
+                    if (error != null) {
+                        client.execute(() -> handleModrinthReleaseFailure(error));
+                        return;
+                    }
+                    if (response.statusCode() != 200) {
+                        client.execute(() -> handleModrinthReleaseFailure(
+                                new IOException("Modrinth release API returned HTTP " + response.statusCode())));
+                        return;
+                    }
+                    try {
+                        List<ReleaseVersion> releases = parseModrinthReleases(response.body());
+                        client.execute(() -> handleModrinthReleases(client, releases));
+                    } catch (RuntimeException exception) {
+                        client.execute(() -> handleModrinthReleaseFailure(exception));
+                    }
+                });
+    }
+
+    private List<ReleaseVersion> parseModrinthReleases(String body) {
+        JsonArray values = JsonParser.parseString(body).getAsJsonArray();
+        List<ReleaseVersion> releases = new ArrayList<>(values.size());
+        for (JsonElement value : values) {
+            JsonObject item = value.getAsJsonObject();
+            String id = releaseString(item, "id");
+            String versionNumber = releaseString(item, "version_number");
+            String publishedAt = releaseString(item, "date_published");
+            String status = releaseString(item, "status");
+            if (!"listed".equals(status)) {
+                continue;
+            }
+            if (id.isBlank() || !id.matches("[A-Za-z0-9_-]{1,100}") || versionNumber.isBlank() || publishedAt.isBlank()) {
+                continue;
+            }
+            releases.add(new ReleaseVersion(id, versionNumber, publishedAt));
+        }
+        releases.sort((left, right) -> right.publishedAt().compareTo(left.publishedAt()));
+        return releases;
+    }
+
+    private String releaseString(JsonObject item, String key) {
+        JsonElement value = item.get(key);
+        return value == null || value.isJsonNull() ? "" : value.getAsString();
+    }
+
+    private void handleModrinthReleases(MinecraftClient client, List<ReleaseVersion> releases) {
+        if (!releaseCursorInitialized) {
+            releaseCursorInitialized = true;
+            if (!releases.isEmpty()) {
+                ReleaseVersion latest = releases.get(0);
+                lastSeenReleaseId = latest.id();
+                lastSeenReleasePublished = latest.publishedAt();
+            }
+            saveCursor();
+        } else {
+            List<ReleaseVersion> unseen = new ArrayList<>();
+            int cursorIndex = -1;
+            for (int index = 0; index < releases.size(); index++) {
+                if (releases.get(index).id().equals(lastSeenReleaseId)) {
+                    cursorIndex = index;
+                    break;
+                }
+            }
+
+            if (cursorIndex >= 0) {
+                for (int index = cursorIndex - 1; index >= 0; index--) {
+                    unseen.add(releases.get(index));
+                }
+            } else {
+                for (ReleaseVersion release : releases) {
+                    if (lastSeenReleasePublished.isBlank()
+                            || release.publishedAt().compareTo(lastSeenReleasePublished) > 0) {
+                        unseen.add(release);
+                    }
+                }
+                unseen.sort((left, right) -> left.publishedAt().compareTo(right.publishedAt()));
+            }
+
+            for (ReleaseVersion release : unseen) {
+                if (queuedReleaseIds.add(release.id())) {
+                    pendingReleases.addLast(release);
+                }
+            }
+        }
+
+        releasePolling = false;
+        nextReleasePollAtNanos = System.nanoTime() + POLL_INTERVAL_NANOS;
+        drainPendingReleases(client);
+    }
+
+    private void drainPendingReleases(MinecraftClient client) {
+        if (client.player == null) {
+            return;
+        }
+        while (!pendingReleases.isEmpty()) {
+            ReleaseVersion release = pendingReleases.removeFirst();
+            client.inGameHud.getChatHud().addMessage(toReleaseChatMessage(release));
+            lastSeenReleaseId = release.id();
+            lastSeenReleasePublished = release.publishedAt();
+            releaseCursorInitialized = true;
+            queuedReleaseIds.remove(release.id());
+            saveCursor();
+        }
+    }
+
+    private void handleModrinthReleaseFailure(Throwable error) {
+        MoreOresModInitializer.LOGGER.warn("Could not retrieve MoreOres+ releases from Modrinth; will retry later.", error);
+        releasePolling = false;
+        nextReleasePollAtNanos = System.nanoTime() + POLL_INTERVAL_NANOS;
+    }
     private void requestPage(MinecraftClient client, Long afterId) {
         String query = afterId == null ? "" : "?after_id=" + afterId + "&limit=" + PAGE_SIZE;
         URI requestUri = URI.create(notificationsEndpoint.toString() + query);
@@ -232,6 +365,13 @@ public final class NotificationClient {
         return message.append(Text.literal(" ")).append(linkedText(action, url, Formatting.AQUA));
     }
 
+    private Text toReleaseChatMessage(ReleaseVersion release) {
+        URI url = URI.create(MODRINTH_VERSION_PAGE_PREFIX + release.id());
+        MutableText message = Text.literal("[MoreOres+ Central] ").formatted(Formatting.AQUA, Formatting.BOLD)
+                .append(Text.literal("New version released: ").formatted(Formatting.GREEN))
+                .append(linkedText(release.versionNumber(), url, Formatting.YELLOW));
+        return message.append(Text.literal(" ")).append(linkedText("[Download]", url, Formatting.AQUA));
+    }
     private MutableText linkedText(String text, URI url, Formatting color) {
         MutableText component = Text.literal(text).styled(style -> style.withColor(color).withUnderline(url != null));
         return url == null ? component : component.styled(style -> style.withClickEvent(new ClickEvent.OpenUrl(url)));
@@ -279,6 +419,9 @@ public final class NotificationClient {
         Properties properties = new Properties();
         try (InputStream input = Files.newInputStream(cursorFile)) {
             properties.load(input);
+            releaseCursorInitialized = Boolean.parseBoolean(properties.getProperty("releaseInitialized", "false"));
+            lastSeenReleaseId = properties.getProperty("lastSeenReleaseId", "");
+            lastSeenReleasePublished = properties.getProperty("lastSeenReleasePublished", "");
             if (Boolean.parseBoolean(properties.getProperty("initialized", "false"))) {
                 lastProcessedId = Math.max(0, Long.parseLong(properties.getProperty("lastProcessedId", "0")));
                 cursorInitialized = true;
@@ -294,6 +437,9 @@ public final class NotificationClient {
         Properties properties = new Properties();
         properties.setProperty("initialized", Boolean.toString(cursorInitialized));
         properties.setProperty("lastProcessedId", Long.toString(lastProcessedId));
+        properties.setProperty("releaseInitialized", Boolean.toString(releaseCursorInitialized));
+        properties.setProperty("lastSeenReleaseId", lastSeenReleaseId);
+        properties.setProperty("lastSeenReleasePublished", lastSeenReleasePublished);
         Path temporaryFile = null;
         try {
             Files.createDirectories(cursorFile.getParent());
@@ -320,6 +466,9 @@ public final class NotificationClient {
     }
 
     private record Notification(long id, String type, String title, String summary, String priority, String url) {
+    }
+
+    private record ReleaseVersion(String id, String versionNumber, String publishedAt) {
     }
 
     private record Page(List<Notification> notifications, long nextCursor, boolean hasMore) {
