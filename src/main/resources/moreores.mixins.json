@@ -4,7 +4,10 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AnvilScreenHandlerMixin",
-    "ExampleMixin"
+    "ExampleMixin",
+    "PlayerMixin",
+    "ServerPlayerMixin",
+    "LivingEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -13,6 +16,10 @@
     "requireAnnotations": true
   },
   "client": [
-    "ItemModelGeneratorMixin"
+    "ItemModelGeneratorMixin",
+    "ScreenAccessor",
+    "HandledScreenAccessor",
+    "InventoryScreenMixin",
+    "CreativeModeInventoryScreenMixin"
   ]
 }

@@ -10,6 +10,7 @@ import org.cobra.moreores.networking.block.data.GemPurifierBlockData;
 import org.cobra.moreores.networking.block.data.GemPurifierButtonClickPayload;
 import org.cobra.moreores.networking.block.data.MachineStatusDataPayload;
 import org.cobra.moreores.networking.item.EnergyIngotC2SPayload;
+import org.cobra.moreores.networking.OpenSkillTreePayload;
 
 import static org.cobra.moreores.MoreOresModInitializer.LOGGER;
 
@@ -21,6 +22,7 @@ public class ModC2SPayloadRegistry {
         registerC2S(GemPurifierBlockData.ID, GemPurifierBlockData.PACKET_CODEC);
         registerC2S(GemCrystallizerBlockData.ID, GemCrystallizerBlockData.PACKET_CODEC);
         registerC2S(EnergyIngotC2SPayload.ID, EnergyIngotC2SPayload.PACKET_CODEC);
+        registerC2S(OpenSkillTreePayload.ID, OpenSkillTreePayload.PACKET_CODEC);
     }
     
     public static<T extends CustomPayload> void registerC2S(CustomPayload.Id<T> id, PacketCodec<RegistryByteBuf, T> packetCodec) {

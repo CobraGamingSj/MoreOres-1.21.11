@@ -34,6 +34,7 @@ import org.cobra.moreores.block.entity.ModBlockEntityType;
 import org.cobra.moreores.client.gui.screen.ModScreenHandlerType;
 import org.cobra.moreores.component.ModDataComponentType;
 import org.cobra.moreores.enchantment.entity.effect.EnchantmentEffects;
+import org.cobra.moreores.data.ModAttachmentTypes;
 import org.cobra.moreores.entity.ModEntityTypes;
 import org.cobra.moreores.item.ModItems;
 import org.cobra.moreores.networking.ModC2SNetworks;
@@ -413,6 +414,7 @@ public class MoreOresModInitializer implements ModInitializer {
 
 		//EnchantmentEffects Registry
 		EnchantmentEffects.register();
+		ModAttachmentTypes.register();
 
 		ModDataComponentType.register();
 	}

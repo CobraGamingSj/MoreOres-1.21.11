@@ -6,6 +6,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 import org.cobra.moreores.MoreOresModInitializer;
@@ -23,6 +24,16 @@ public class ModScreenHandlerType {
     private static <S extends ScreenHandler, D extends CustomPayload> ExtendedScreenHandlerType<S, D> register(String id, ExtendedScreenHandlerType.ExtendedFactory<S, D> factory, PacketCodec<? super RegistryByteBuf, D> packetCodec) {
         return Registry.register(Registries.SCREEN_HANDLER, MoreOresModInitializer.id(id), new ExtendedScreenHandlerType<>(factory, packetCodec));
     }
+
+    public static final ScreenHandlerType<SkillTreeScreenHandler> SKILL_TREE =
+            Registry.register(
+                    Registries.SCREEN_HANDLER,
+                    MoreOresModInitializer.id("skill_tree"),
+                    new ScreenHandlerType<>(
+                            SkillTreeScreenHandler::new,
+                            FeatureFlags.VANILLA_FEATURES
+                    )
+            );
 
     public static void register() {
         MoreOresModInitializer.LOGGER.info("Loading ModScreenHandlerType for " + MoreOresModInitializer.MOD_ID + " mod.");

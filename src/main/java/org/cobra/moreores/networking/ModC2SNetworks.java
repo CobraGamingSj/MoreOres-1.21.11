@@ -7,6 +7,7 @@ import org.cobra.moreores.networking.block.data.GemPurifierBlockData;
 import org.cobra.moreores.networking.block.data.GemPurifierButtonClickPayload;
 import org.cobra.moreores.networking.block.data.MachineStatusDataPayload;
 import org.cobra.moreores.networking.item.EnergyIngotC2SPayload;
+import org.cobra.moreores.networking.OpenSkillTreePayload;
 
 import static org.cobra.moreores.MoreOresModInitializer.LOGGER;
 
@@ -18,6 +19,7 @@ public class ModC2SNetworks {
         ServerPlayNetworking.registerGlobalReceiver(GemPurifierBlockData.ID, GemPurifierBlockData::handle);
         ServerPlayNetworking.registerGlobalReceiver(GemCrystallizerBlockData.ID, GemCrystallizerBlockData::handle);
         ServerPlayNetworking.registerGlobalReceiver(EnergyIngotC2SPayload.ID, EnergyIngotC2SPayload::handle);
+        ServerPlayNetworking.registerGlobalReceiver(OpenSkillTreePayload.ID, OpenSkillTreePayload::handle);
     }
 
     public static void register() {

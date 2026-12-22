@@ -492,6 +492,9 @@ public class BlockTagCreator extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.PYROPE_ORE)
                 .add(ModBlocks.DEEPSLATE_PYROPE_ORE);
 
+        valueLookupBuilder(ModBlockTags.ORE_SENSE_TARGETS)
+                .forceAddTag(ModBlockTags.MOD_ORES);
+
         valueLookupBuilder(ModBlockTags.MOD_ORES)
                 .addTag(ModBlockTags.RUBY_ORES)
                 .addTag(ModBlockTags.SAPPHIRE_ORES)

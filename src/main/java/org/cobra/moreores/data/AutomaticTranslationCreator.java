@@ -21,6 +21,19 @@ public class AutomaticTranslationCreator extends FabricLanguageProvider {
 
     @Override
     public void generateTranslations(RegistryWrapper.WrapperLookup registryLookup, TranslationBuilder translationBuilder) {
+        translationBuilder.add("key.talents", "Open Skill Tree");
+        translationBuilder.add("key.category.moreores.skills", "MoreOres+");
+        translationBuilder.add("skill.moreores.strength", "Increases attack damage");
+        translationBuilder.add("skill.moreores.night_vision", "Grants night vision");
+        translationBuilder.add("skill.moreores.regeneration", "Grants regeneration");
+        translationBuilder.add("skill.moreores.resistance", "Grants resistance when health is low");
+        translationBuilder.add("skill.moreores.speed", "Increases movement speed");
+        translationBuilder.add("skill.moreores.health_boost", "Increases maximum health");
+        translationBuilder.add("skill.moreores.ore_sense", "Reveals a nearby ore vein");
+        translationBuilder.add("skill.moreores.fire_sword", "Adds fire damage to sword attacks");
+        translationBuilder.add("skill.moreores.life_steal", "Restores health when dealing damage");
+        translationBuilder.add("skill.moreores.knockback_resistance", "Reduces knockback");
+        translationBuilder.add("skill.moreores.immortal", "Prevents death like a Totem of Undying");
         translationBuilder.add("gui.button.gp.start", "Start");
         translationBuilder.add("gui.button.gp.pause", "Pause");
         translationBuilder.add("gui.button.gp.resume", "Resume");
